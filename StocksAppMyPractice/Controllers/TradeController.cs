@@ -40,6 +40,7 @@ namespace StocksAppMyPractice.Controllers
             if (symbolCompany != null) { 
             stockdes.CompanySymbol = symbolCompany;
             }
+            ViewBag.apikey = _configuration["apikey"];
             return View(stockdes);
         }
     }

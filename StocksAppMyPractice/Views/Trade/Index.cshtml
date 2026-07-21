@@ -9,12 +9,72 @@
 
             <div class="stock">
                 <h1 class="stock-title">@Model.CompanyName (@Model.CompanySymbol)</h1>
-                <h2 class="stock-price"><small class="text-grey">$</small> <span class="price">@Model.CurrentPrice</span></h2>
+                <h2 class="stock-price"><small class="text-grey">$</small> <span class="price" id="price">@Model.CurrentPrice</span></h2>
             </div>
 
-            <div class="date"></div>
+            <input type="hidden" value="@Model.CompanySymbol" id="idusedtogetSymbol"/>
         </div>
 
 
     </div>
+
 </div>
+<script>
+    console.log("js loading");
+        const token = "@ViewBag.apikey";
+
+
+    // Connection opened -> Subscribe
+       const symbol =
+    document.getElementById("idusedtogetSymbol").value;
+        const socket =
+    new WebSocket(
+    `wss://ws.finnhub.io?token=${token}`);
+
+    socket.addEventListener("open", () => {
+
+        socket.send(JSON.stringify({
+
+            "type": "subscribe",
+            "symbol": symbol
+
+        }));
+
+    });
+        socket.addEventListener("message", (event) => {
+
+        let response =
+        JSON.parse(event.data);
+
+        if (response.data) {
+
+            let latestPrice =
+            response.data[0].p;
+
+            document
+            .getElementById("price")
+            .innerText =
+            latestPrice.toFixed(2);
+
+        }
+
+    });
+        window.addEventListener("beforeunload", () => {
+
+        socket.send(JSON.stringify({
+
+            "type":"unsubscribe",
+            "symbol":symbol
+
+        }));
+
+        socket.close();
+
+    });
+
+
+
+
+</script>
+
+
